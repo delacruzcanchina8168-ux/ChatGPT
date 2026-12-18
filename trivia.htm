@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trivia de Cultura General</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #eaf0fa;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+.container {
+  background: white;
+  width: 100%;
+  max-width: 520px;
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 8px 25px #0002;
+}
+.header {
+  background: #172554;
+  color: white;
+  padding: 22px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+}
+.header h1 {
+  margin: 12px 0;
+}
+.header h3 {
+  color: #fde68a;
+}
+.stats {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stat {
+  flex: 1;
+  padding: 15px;
+  background: #edf1f7;
+  border-radius: 12px;
+}
+.stat span {
+  color: #555;
+  font-size: 12px;
+}
+.stat h2 {
+  margin: 8px 0 0;
+  color: #166534;
+}
+.progress {
+  background: #ddd;
+  height: 8px;
+  border-radius: 10px;
+  margin-bottom: 25px;
+  overflow: hidden;
+}
+.progress-bar {
+  background: #2563eb;
+  height: 100%;
+  width: 0%;
+  transition: .3s;
+}
+.question {
+  font-size: 22px;
+  color: #172554;
+  margin: 18px 0;
+}
+.option {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin: 10px 0;
+  border: none;
+  border-radius: 10px;
+  background: #1e293b;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  text-align: left;
+}
+.option:hover:not(:disabled) {
+  background: #334155;
+}
+.option:disabled {
+  cursor: default;
+}
+.correct {
+  background: #166534 !important;
+}
+.wrong {
+  background: #991b1b !important;
+}
+.feedback {
+  background: #edf1f7;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 15px;
+}
+.main-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #2563eb;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 15px;
+}
+.main-btn:hover {
+  background: #1d4ed8;
+}
+.result {
+  text-align: center;
+}
+.result h1 {
+  color: #172554;
+}
+.result h2 {
+  color: #166534;
+  font-size: 35px;
+}
+.footer {
+  text-align: center;
+  color: #777;
+  font-size: 12px;
+  margin-top: 20px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <span>🏆 TRIVIA · EDICIÓN 2</span>
+    <h1>¡Desafío de cultura general!</h1>
+    <h3>De la curz Canchina</h3>
+    <p>Nuevas preguntas, nuevos desafíos.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <span>PUNTOS</span>
+      <h2 id="score">0</h2>
+    </div>
+    <div class="stat">
+      <span>PREGUNTA</span>
+      <h2 id="number">1/5</h2>
+    </div>
+  </div>
+
+  <div class="progress">
+    <div class="progress-bar" id="progress"></div>
+  </div>
+
+  <div id="game">
+    <span>Pregunta 1 de 5</span>
+    <h2 class="question" id="question"></h2>
+    <div id="options"></div>
+    <div id="feedback"></div>
+    <button class="main-btn" id="next"
+      onclick="nextQuestion()" hidden>
+      Siguiente pregunta →
+    </button>
+  </div>
+
+  <div class="footer">
+    Trivia de cultura general · Edición 2
+  </div>
+
+</div>
+
+<script>
+const questions = [
+{
+  q: "¿Cuál es el animal terrestre más rápido del mundo?",
+  a: ["León", "Guepardo", "Caballo", "Tigre"],
+  c: 1,
+  e: "El guepardo es conocido por ser el animal terrestre más rápido."
+},
+{
+  q: "¿En qué continente se encuentra Egipto?",
+  a: ["Asia", "Europa", "África", "Oceanía"],
+  c: 2,
+  e: "Egipto está ubicado en el noreste de África."
+},
+{
+  q: "¿Cuántos lados tiene un hexágono?",
+  a: ["5", "6", "7", "8"],
+  c: 1,
+  e: "Un hexágono tiene seis lados."
+},
+{
+  q: "¿Qué órgano bombea la sangre por el cuerpo?",
+  a: ["Pulmón", "Cerebro", "Estómago", "Corazón"],
+  c: 3,
+  e: "El corazón impulsa la sangre por todo el organismo."
+},
+{
+  q: "¿Cuál es el idioma más hablado del mundo por número de hablantes nativos?",
+  a: ["Inglés", "Español", "Chino mandarín", "Francés"],
+  c: 2,
+  e: "El chino mandarín tiene el mayor número de hablantes nativos."
+}
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function showQuestion() {
+  answered = false;
+
+  const q = questions[current];
+
+  document.getElementById("question").textContent = q.q;
+  document.querySelector("#game > span").textContent =
+    `Pregunta ${current + 1} de 5`;
+
+  document.getElementById("number").textContent =
+    `${current + 1}/5`;
+
+  document.getElementById("progress").style.width =
+    `${current / 5 * 100}%`;
+
+  document.getElementById("feedback").innerHTML = "";
+  document.getElementById("next").hidden = true;
+
+  const options = document.getElementById("options");
+  options.innerHTML = "";
+
+  q.a.forEach((option, index) => {
+    const button = document.createElement("button");
+    button.className = "option";
+    button.textContent =
+      `${String.fromCharCode(65 + index)}. ${option}`;
+
+    button.onclick = () => checkAnswer(index, button);
+    options.appendChild(button);
+  });
+}
+
+function checkAnswer(index, button) {
+  if (answered) return;
+
+  answered = true;
+  const q = questions[current];
+
+  const buttons = document.querySelectorAll(".option");
+
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.c) b.classList.add("correct");
+  });
+
+  if (index === q.c) {
+    score++;
+    button.classList.add("correct");
+    document.getElementById("feedback").innerHTML =
+      `<div class="feedback">✅ <b>¡Correcto!</b><br>${q.e}</div>`;
+  } else {
+    button.classList.add("wrong");
+    document.getElementById("feedback").innerHTML =
+      `<div class="feedback">❌ <b>¡No te preocupes!</b><br>${q.e}</div>`;
+  }
+
+  document.getElementById("score").textContent = score;
+
+  document.getElementById("next").hidden = false;
+  document.getElementById("next").textContent =
+    current === 4 ? "Ver mi resultado" : "Siguiente pregunta →";
+}
+
+function nextQuestion() {
+  if (current === 4) {
+    showResult();
+  } else {
+    current++;
+    showQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById("progress").style.width = "100%";
+  document.getElementById("number").textContent = "5/5";
+
+  let message = score === 5
+    ? "¡Perfecto! ¡Todas correctas! 🏆"
+    : score >= 3
+    ? "¡Excelente trabajo! 🌟"
+    : "¡Buen intento! Sigue aprendiendo. 💪";
+
+  document.getElementById("game").innerHTML = `
+    <div class="result">
+      <h1>🏆 ¡Juego terminado!</h1>
+      <h2>${score}/5 puntos</h2>
+      <h3>${message}</h3>
+      <p>Gracias por participar en esta trivia de cultura general.</p>
+      <button class="main-btn" onclick="restartGame()">
+        🔄 Reiniciar partida
+      </button>
+    </div>
+  `;
+}
+
+function restartGame() {
+  current = 0;
+  score = 0;
+
+  document.getElementById("score").textContent = "0";
+
+  document.getElementById("game").innerHTML = `
+    <span>Pregunta 1 de 5</span>
+    <h2 class="question" id="question"></h2>
+    <div id="options"></div>
+    <div id="feedback"></div>
+    <button class="main-btn" id="next"
+      onclick="nextQuestion()" hidden>
+      Siguiente pregunta →
+    </button>
+  `;
+
+  showQuestion();
+}
+
+showQuestion();
+</script>
+
+</body>
+</html>
